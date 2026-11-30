@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus, Clock, Edit, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
+import { track } from "@/lib/analytics";
 
 interface RoutineActivity {
   id: string;
@@ -119,6 +120,8 @@ const DailyRoutine = () => {
         description: error.message,
         variant: "destructive"
       });
+    } else {
+      track("routine_saved", { activity_count: updatedActivities.length });
     }
   };
 
