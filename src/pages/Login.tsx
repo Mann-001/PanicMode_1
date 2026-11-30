@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
+import { track } from "@/lib/analytics";
 import logo from "@/assets/panicmode-logo.png";
 
 const Login = () => {
@@ -39,6 +40,7 @@ const Login = () => {
         // Clear stale static data on new registration
         localStorage.removeItem("panicmode_tasks");
         localStorage.removeItem("panicmode_routine");
+        track("sign_up_completed");
 
         toast({
           title: "Account created!",
@@ -52,6 +54,7 @@ const Login = () => {
         });
 
         if (error) throw error;
+        track("login_completed");
 
         toast({
           title: "Welcome back!",

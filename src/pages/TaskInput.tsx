@@ -10,6 +10,7 @@ import { format, isValid } from "date-fns";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabaseClient";
+import { track } from "@/lib/analytics";
 
 interface Task {
   id: string;
@@ -137,6 +138,7 @@ const TaskInput = () => {
         toast({ title: "Failed to update task", description: error.message, variant: "destructive" });
       } else {
         toast({ title: "Task updated!" });
+        track("task_updated", { task_type: taskCategory });
         setIsEditing(null);
       }
     } else {
@@ -145,6 +147,12 @@ const TaskInput = () => {
         toast({ title: "Failed to save task", description: error.message, variant: "destructive" });
       } else {
         toast({ title: taskCategory === "pinned" ? "Pinned reminder saved!" : "Auto-scheduled task saved!" });
+        track("task_created", {
+          task_type: taskCategory,
+          time_mode: payload.time_mode,
+          priority: payload.priority,
+          hours_required: payload.hours_required,
+        });
       }
     }
 
@@ -181,6 +189,7 @@ const TaskInput = () => {
       toast({ title: "Failed to delete task", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Task removed" });
+      track("task_deleted");
       fetchTasks();
     }
   };

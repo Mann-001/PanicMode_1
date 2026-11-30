@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Clock, ArrowRight, RefreshCw, Home, PlusCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
+import { track } from "@/lib/analytics";
 
 interface ScheduleItem {
   id: string;
@@ -190,7 +191,7 @@ const ScheduleGenerator = () => {
     return generated;
   };
 
-  const generateAndSaveFreshSchedule = async (user: any) => {
+  const generateAndSaveFreshSchedule = async (user: any, trigger: "auto" | "manual" = "auto") => {
     const { data: dbRoutines } = await supabase
       .from("routines")
       .select("activities")
@@ -214,6 +215,13 @@ const ScheduleGenerator = () => {
         schedule_data: generated,
         updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
+
+      track("schedule_generated", {
+        trigger,
+        task_count: userTasks.length,
+        session_count: generated.length,
+        routine_count: routineActivities.length,
+      });
     } else {
       setSchedule([]);
     }
@@ -264,7 +272,7 @@ const ScheduleGenerator = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase.from("schedules").delete().eq("user_id", user.id);
-        await generateAndSaveFreshSchedule(user);
+        await generateAndSaveFreshSchedule(user, "manual");
       }
       setLoading(false);
     }

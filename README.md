@@ -16,6 +16,19 @@ PanicMode is an automated study planner designed for students balancing academic
 
 ---
 
+## Product Analytics (PostHog)
+
+Users are identified on login (`posthog.identify`), and the events below are tracked through a small wrapper (`src/lib/analytics.ts`) that can never crash the app. Each event maps to a success metric in the PRD:
+
+| Metric | Events |
+| :--- | :--- |
+| **Activation funnel** | `sign_up_completed` → `routine_saved` → `task_created` → `schedule_generated` |
+| **Engagement** | `task_created`, `task_updated`, `task_deleted`, `schedule_generated` (`trigger`: auto / manual) per week |
+| **Plan realism** | `session_rescheduled` (`reason`: missed / unavailable) vs `reschedule_failed`. A high reschedule rate means the generated plans are unrealistic |
+| **Feature adoption** | Share of `task_created` events with `task_type = "pinned"` |
+
+---
+
 ## Tech Stack
 
 | Domain | Technologies Used |
@@ -24,6 +37,7 @@ PanicMode is an automated study planner designed for students balancing academic
 | **UI & Styling** | Tailwind CSS, shadcn/ui, Lucide Icons |
 | **Backend & Auth** | Supabase (PostgreSQL, Supabase Auth, Row Level Security) |
 | **State & Router** | React Router DOM v6 |
+| **Product Analytics** | PostHog (`posthog-js`) |
 
 ---
 
@@ -39,7 +53,7 @@ PanicMode is an automated study planner designed for students balancing academic
 
 ## Environment Configuration
 
-Configure your Supabase environment variables in your project host or `.env` file:
+Copy `.env.example` to `.env` (never commit `.env`) and fill in your Supabase and PostHog values:
 
 ```env
 VITE_SUPABASE_URL=your_supabase_project_url

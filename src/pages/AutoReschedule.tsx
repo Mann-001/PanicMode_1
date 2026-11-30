@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, Calendar, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
+import { track } from "@/lib/analytics";
 
 interface ScheduleItem {
   id: string;
@@ -142,11 +143,13 @@ const AutoReschedule = () => {
     if (rescheduledSession) {
       const updatedSchedule = [...remainingSchedule, rescheduledSession];
       saveUpdatedSchedule(updatedSchedule);
+      track("session_rescheduled", { reason: "missed", from_day: session.day, to_day: rescheduledSession.day });
       toast({
         title: "Session Rescheduled!",
         description: `Missed session moved to ${rescheduledSession.day} at ${rescheduledSession.startTime}.`,
       });
     } else {
+      track("reschedule_failed", { reason: "missed", from_day: session.day });
       toast({
         title: "No Available Slots",
         description: "Could not find a free slot before Sunday night.",
@@ -177,11 +180,13 @@ const AutoReschedule = () => {
     if (rescheduledSession) {
       const updatedSchedule = [...remainingSchedule, rescheduledSession];
       saveUpdatedSchedule(updatedSchedule);
+      track("session_rescheduled", { reason: "unavailable", from_day: session.day, to_day: rescheduledSession.day });
       toast({
         title: "Task Moved to Another Day!",
         description: `Moved off ${session.day} to ${rescheduledSession.day} at ${rescheduledSession.startTime}.`,
       });
     } else {
+      track("reschedule_failed", { reason: "unavailable", from_day: session.day });
       toast({
         title: "No Open Slots on Future Days",
         description: "Could not find an open slot on remaining days of the week.",
